@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voice Star</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#100d20;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#21183d;padding:20px;
+ display:flex;justify-content:space-between;
+ align-items:center;
+}
+.logo{font-size:25px;font-weight:bold;color:#ff4fd8}
+nav{
+ display:flex;justify-content:space-around;
+ background:#261b40;padding:14px 2px;
+ position:sticky;top:0;
+}
+nav button{
+ background:none;border:0;color:white;
+ font-size:13px;
+}
+main{padding:16px}
+.hero{
+ background:linear-gradient(135deg,#7628ad,#e52e91);
+ border-radius:20px;padding:25px 18px;
+ text-align:center;margin-bottom:20px;
+}
+.hero h1{font-size:30px}
+.btn{
+ background:#ff42bc;color:white;border:0;
+ padding:13px 20px;border-radius:25px;
+ font-size:15px;font-weight:bold;
+}
+.card{
+ background:#211a35;border-radius:16px;
+ padding:18px;margin:14px 0;
+}
+.card h3{color:#ff69d2}
+input{
+ width:100%;padding:13px;margin:8px 0;
+ border-radius:10px;border:0;
+}
+.song{
+ display:flex;justify-content:space-between;
+ align-items:center;border-bottom:1px solid #44385d;
+ padding:12px 0;
+}
+.page{display:none}
+.page.active{display:block}
+.room{
+ background:#302044;padding:15px;
+ border-radius:12px;margin:10px 0;
+}
+footer{text-align:center;padding:25px;color:#aaa}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">🎤 VOICE STAR</div>
+<div>⭐ 0 Points</div>
+</header>
+
+<nav>
+<button onclick="showPage('home')">🏠 Home</button>
+<button onclick="showPage('sing')">🎵 Sing</button>
+<button onclick="showPage('rooms')">🎙️ Rooms</button>
+<button onclick="showPage('profile')">👤 Profile</button>
+</nav>
+
+<main>
+
+<section id="home" class="page active">
+<div class="hero">
+<h1>Welcome to Voice Star</h1>
+<p>Sing Your Song, Show Your Talent!</p>
+<button class="btn" onclick="showPage('sing')">Start Singing 🎤</button>
+</div>
+
+<div class="card">
+<h3>🎵 Singing Studio</h3>
+<p>अपनी आवाज में गाना रिकॉर्ड करें।</p>
+<button class="btn" onclick="showPage('sing')">Open Studio</button>
+</div>
+
+<div class="card">
+<h3>🎙️ Chat Rooms</h3>
+<p>दोस्तों के साथ सिंगिंग और बातचीत।</p>
+<button class="btn" onclick="showPage('rooms')">Explore Rooms</button>
+</div>
+</section>
+
+<section id="sing" class="page">
+<div class="card">
+<h2>🎤 Singing Studio</h2>
+<p>माइक्रोफोन की अनुमति देकर अपनी आवाज रिकॉर्ड करें।</p>
+<button class="btn" id="recordBtn" onclick="toggleRecord()">Start Recording</button>
+<p id="recordStatus">Ready to sing!</p>
+<audio id="audio" controls style="width:100%;display:none"></audio>
+</div>
+</section>
+
+<section id="rooms" class="page">
+<div class="card">
+<h2>🎙️ Chat Rooms</h2>
+<p>सिंगिंग रूम और दोस्तों के लिए जगह।</p>
+<div class="room">🎵 Singing Room 1</div>
+<div class="room">🎵 Singing Room 2</div>
+<div class="room">💬 Friends Chat</div>
+<p>ये अभी डेमो रूम हैं। लाइव चैट के लिए सर्वर जोड़ना होगा।</p>
+</div>
+</section>
+
+<section id="profile" class="page">
+<div class="card">
+<h2>👤 My Profile</h2>
+<input id="username" placeholder="अपना नाम लिखें">
+<button class="btn" onclick="saveName()">Save Name</button>
+<p id="profileName">Welcome, Singer!</p>
+</div>
+</section>
+
+</main>
+
+<footer>© 2026 Voice Star</footer>
+
+<script>
+function showPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+}
+
+let recorder, chunks=[], recording=false;
+
+async function toggleRecord(){
+ const btn=document.getElementById('recordBtn');
+ const status=document.getElementById('recordStatus');
+
+ if(!recording){
+  try{
+   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   recorder=new MediaRecorder(stream);
+   chunks=[];
+   recorder.ondataavailable=e=>chunks.push(e.data);
+   recorder.onstop=()=>{
+    const blob=new Blob(chunks,{type:recorder.mimeType});
+    const url=URL.createObjectURL(blob);
+    const audio=document.getElementById('audio');
+    audio.src=url;
+    audio.style.display='block';
+    stream.getTracks().forEach(t=>t.stop());
+   };
+   recorder.start();
+   recording=true;
+   btn.textContent='Stop Recording';
+   status.textContent='🔴 Recording...';
+  }catch(e){
+   status.textContent='Microphone permission required.';
+  }
+ }else{
+  recorder.stop();
+  recording=false;
+  btn.textContent='Start Recording';
+  status.textContent='Recording complete!';
+ }
+}
+
+function saveName(){
+ const name=document.getElementById('username').value.trim();
+ if(name){
+  localStorage.setItem('voiceStarName',name);
+  document.getElementById('profileName').textContent='Welcome, '+name+'!';
+ }
+}
+const saved=localStorage.getItem('voiceStarName');
+if(saved){
+ document.getElementById('profileName').textContent='Welcome, '+saved+'!';
+}
+</script>
+
+</body>
+</html>
